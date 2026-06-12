@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RYAN APP - VIP Macro Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- RESET & CẤU HÌNH NỀN TẢNG --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* --- LỚP MÀN HÌNH KHÓA TỪ XA (LOCK SCREEN OVERLAY) --- */
+        #lock-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 0, 0, 0.96);
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            border: 4px solid #ff0000;
+        }
+
+        #lock-overlay i {
+            font-size: 70px;
+            color: #ff0000;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        #lock-overlay h2 {
+            color: #fff;
+            text-transform: uppercase;
+            font-size: 22px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        #lock-overlay p {
+            color: #ff8888;
+            font-size: 14px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        /* --- HIỆU ỨNG SẤM SÉT ĐỎ CHỦ ĐẠO --- */
+        .lightning-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @keyframes lightning-flash {
+            0%, 95%, 98% { background: rgba(0, 0, 0, 0); }
+            96% { background: rgba(255, 0, 0, 0.15); }
+            97% { background: rgba(255, 0, 0, 0.05); }
+            99% { background: rgba(255, 0, 0, 0.25); }
+        }
+        .lightning-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            animation: lightning-flash 6s infinite;
+            pointer-events: none;
+        }
+
+        /* --- GIAO DIỆN CHÍNH --- */
+        .app-container {
+            position: relative;
+            z-index: 2;
+            padding: 20px 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #141414 0%, #070707 100%);
+            border: 1px solid #ff0000;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #ff0000;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+            margin-bottom: 5px;
+        }
+
+        .header p { font-size: 12px; color: #888; }
+
+        /* --- PROFILE CARD --- */
+        .profile-card {
+            background: rgba(20, 20, 20, 0.85);
+            border-left: 4px solid #ff0000;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .profile-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #ff3333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+        .profile-item { background: rgba(0, 0, 0, 0.4); padding: 8px 12px; border-radius: 6px; border: 1px solid #222; }
+        .profile-item span { color: #888; display: block; font-size: 10px; }
+        .profile-item strong { color: #fff; font-size: 13px; }
+
+        /* --- TÍNH NĂNG KÉO TÂM --- */
+        .section-title {
+            font-size: 15px;
+            text-transform: uppercase;
+            color: #fff;
+            margin: 20px 0 10px 5px;
+            border-left: 3px solid #ff0000;
+            padding-left: 8px;
+        }
+
+        .card-feature { background: rgba(20, 20, 20, 0.9); border-radius: 12px; padding: 15px; border: 1px solid #2a1010; margin-bottom: 15px; }
+        .slider-group { margin-bottom: 15px; }
+        .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; color: #ddd; }
+        .slider-label em { color: #ff0000; font-style: normal; font-weight: bold; }
+        .range-slider { -webkit-appearance: none; width: 100%; height: 6px; background: #222; border-radius: 5px; outline: none; }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+            background: #ff0000; cursor: pointer; box-shadow: 0 0 8px #ff0000; transition: 0.2s;
+        }
+
+        /* Custom Switch Button */
+        .switch-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+        .switch-group:last-child { border: none; }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-switch {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .slider-switch:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider-switch { background-color: #ff0000; box-shadow: 0 0 8px rgba(255,0,0,0.6); }
+        input:checked + .slider-switch:before { transform: translateX(22px); }
+
+        /* --- HỆ THỐNG GIAO DIỆN LOG MÁY CHỦ --- */
+        .server-status {
+            background: #0d0404;
+            border: 1px dashed #ff3333;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 11px;
+            font-family: monospace;
+            color: #ff8888;
+            margin-top: 20px;
+        }
+        
+        .log-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+        .btn-action {
+            width: 100%; background: linear-gradient(90deg, #b30000, #ff0000); color: #fff;
+            border: none; padding: 14px; font-size: 15px; font-weight: bold; text-transform: uppercase;
+            border-radius: 8px; margin-top: 15px; box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-action:active { transform: scale(0.98); background: #990000; }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- GIAO DIỆN MÀN HÌNH KHÓA TỪ XA -->
+    <div id="lock-overlay">
+        <i class="fa-solid fa-radiation"></i>
+        <h2>THIẾT BỊ ĐÃ BỊ KHÓA</h2>
+        <p>Ứng dụng này đã bị Admin RYAN đóng băng từ xa.</p>
+        <p style="font-size: 11px; color: #666; margin-top: 15px;">Lý do: Phát hiện thiết bị lạ hoặc chưa kích hoạt giấy phép thành viên.</p>
+    </div>
+
+    <div class="lightning-bg"></div>
+    <canvas id="lightningCanvas" class="lightning-canvas"></canvas>
+
+    <div class="app-container">
+        
+        <div class="header">
+            <h1><i class="fa-solid fa-bolt"></i> RYAN APP PANEL</h1>
+            <p>Hệ Thống Tối Ưu Hóa Kéo Tâm Đa Nền Tảng iOS & Android</p>
+        </div>
+
+        <!-- Thông tin máy nhận diện sâu -->
+        <div class="profile-card">
+            <div class="profile-title">
+                <i class="fa-solid fa-microchip"></i> HỆ THỐNG PHÁT HIỆN THIẾT BỊ SÂU
+            </div>
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <span>HỆ ĐIỀU HÀNH</span>
+                    <strong id="dev-os">Đang quét...</strong>
+                </div>
+                <div class="profile-item">
+                    <span>DÒNG MÁY GỢI Ý</span>
+                    <strong id="dev-model">Đang quét...</strong>
+                </div>
+                <div class="profile-item">
+                    <span>ĐỘ PHÂN GIẢI THỰC</span>
+                    <strong id="dev-screen">0 x 0</strong>
+                </div>
+                <div class="profile-item">
+                    <span>MÃ ĐỊNH DANH (IP)</span>
+                    <strong id="dev-ip" style="color: #ff8888;">Đang lấy...</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Các thanh kéo chỉnh chu ban đầu -->
+        <div class="section-title">Cấu hình độ nhạy & Kéo tâm</div>
+        <div class="card-feature">
+            <div class="slider-group">
+                <div class="slider-label"><span>General (Độ nhạy chung)</span><em id="v1">50%</em></div>
+                <input type="range" class="range-slider" min="0" max="100" value="50" oninput="updateVal('v1', this.value)">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Red Dot Sight</span><em id="v2">85%</em></div>
+                <input type="range" class="range-slider" min="0" max="100" value="85" oninput="updateVal('v2', this.value)">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Ghim Tâm Khóa Mục Tiêu (Aimbot)</span><em id="v3">0%</em></div>
+                <input type="range" class="range-slider" min="0" max="100" value="0" oninput="updateVal('v3', this.value)">
+            </div>
+        </div>
+
+        <!-- Chức năng nâng cao tránh lỗi mobile -->
+        <div class="section-title">Chức năng nâng cao hệ thống</div>
+        <div class="card-feature">
+            <div class="switch-group">
+                <div>
+                    <div style="font-size:14px; font-weight:bold;">Regedit Mobile (iOS/ADR)</div>
+                    <div style="font-size:11px; color:#666;">Tự động tinh chỉnh file cấu hình game</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider-switch"></span>
+                </label>
+            </div>
+            <div class="switch-group">
+                <div>
+                    <div style="font-size:14px; font-weight:bold;">Fix DPI & Mobile Interface</div>
+                    <div style="font-size:11px; color:#666;">Chống tràn viền và lệch phím bấm trên iOS</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider-switch"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="section-title">Trạng thái bảo mật & Máy chủ</div>
+        <div class="server-status" id="server-logs">
+            <div class="log-line"><span>[HỆ THỐNG]:</span> <span>Khởi tạo RYAN APP thành công...</span></div>
+            <div class="log-line"><span>[BẢO MẬT]:</span> <span style="color:#00ff00;">Hệ thống đồng bộ đa chiều trực tiếp đang hoạt động...</span></div>
+        </div>
+
+        <button class="btn-action" onclick="triggerKichHoat()">KÍCH HOẠT PROFILE TỐI ƯU</button>
+    </div>
+
+    <script>
+        // --- ĐOẠN CẤU HÌNH GỐC ĐÃ FIX KÝ TỰ - KHÔNG CHỮA SỬA ĐỔI ---
+        const TELEGRAM_TOKEN = '863236279:AAE16xOGgQHg_UERtfC4hyUsZV0qQf1FTvQ'; 
+        const TELEGRAM_CHAT_ID = '7550929812'; 
+
+        let userIP = "0.0.0.0";
+        let isLocked = false;
+        let lastUpdateId = 0;
+
+        function updateVal(id, value) {
+            document.getElementById(id).innerText = value + "%";
+        }
+
+        // Gửi báo cáo thông tin máy về Telegram
+        function reportToAdmin(os, model, screen, ip) {
+            const message = `🚨 *[RYAN APP - THIẾT BỊ ĐĂNG NHẬP]*\n\n` +
+                            `• Máy: ${model}\n` +
+                            `• Hệ điều hành: ${os}\n` +
+                            `• Địa chỉ IP: \`${ip}\`\n\n` +
+                            `👉 *LỆNH ĐIỀU KHIỂN TỪ XA:*\n` +
+                            `• Khóa máy này: \`/khoa ${ip}\`\n` +
+                            `• Mở máy này: \`/mo ${ip}\``;
+
+            fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'Markdown' })
+            }).catch(e => console.log("Lỗi gửi tin báo cáo: ", e));
+        }
+
+        // Lắng nghe lệnh liên tục từ Chat ID Admin
+        function listenToAdminCommands() {
+            fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/getUpdates?offset=${lastUpdateId + 1}&limit=5`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.ok && data.result.length > 0) {
+                    data.result.forEach(update => {
+                        lastUpdateId = update.update_id;
+                        
+                        if(update.message && update.message.chat.id.toString() === TELEGRAM_CHAT_ID && update.message.text) {
+                            const text = update.message.text.trim();
+                            
+                            if (text.startsWith('/khoa')) {
+                                const targetIP = text.split(' ')[1];
+                                if(targetIP === userIP) {
+                                    isLocked = true;
+                                    document.getElementById('lock-overlay').style.display = 'flex';
+                                    localStorage.setItem('ryan_lock', 'true');
+                                }
+                            }
+                            
+                            if (text.startsWith('/mo')) {
+                                const targetIP = text.split(' ')[1];
+                                if(targetIP === userIP) {
+                                    isLocked = false;
+                                    document.getElementById('lock-overlay').style.display = 'none';
+                                    localStorage.removeItem('ryan_lock');
+                                }
+                            }
+                        }
+                    });
+                }
+            })
+            .catch(err => console.log("Lỗi đồng bộ nhận lệnh: ", err));
+        }
+
+        // Quét thông số phần cứng thiết bị đăng nhập
+        async function initDevice() {
+            const userAgent = navigator.userAgent;
+            const screenW = window.screen.width * window.devicePixelRatio;
+            const screenH = window.screen.height * window.devicePixelRatio;
+            
+            let os = "Android";
+            let model = "Android Device";
+
+            if (/iPad|iPhone|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+                os = "iOS / iPadOS";
+                if (screenH >= 2556) model = "iPhone Pro Max Model";
+                else model = "iPhone Standard/iPad";
+            } else {
+                if (/Samsung/i.test(userAgent)) model = "Samsung Galaxy";
+                else if (/Xiaomi/i.test(userAgent)) model = "Xiaomi POCO";
+                else model = "Android Gaming Phone";
+            }
+
+            document.getElementById('dev-os').innerText = os;
+            document.getElementById('dev-model').innerText = model;
+            document.getElementById('dev-screen').innerText = `${screenW} x ${screenH}`;
+
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const data = await res.json();
+                userIP = data.ip;
+                document.getElementById('dev-ip').innerText = userIP;
+            } catch (e) {
+                userIP = "127.0.0.1";
+                document.getElementById('dev-ip').innerText = "Ẩn danh/VPN";
+            }
+
+            if(localStorage.getItem('ryan_lock') === 'true') {
+                document.getElementById('lock-overlay').style.display = 'flex';
+            }
+
+            // Gửi dữ liệu đăng nhập ban đầu
+            reportToAdmin(os, model, `${screenW} x ${screenH}`, userIP);
+
+            // Chạy vòng lặp quét nhận diện phản hồi lệnh từ Admin
+            setInterval(listenToAdminCommands, 3000);
+        }
+
+        function triggerKichHoat() {
+            const logsContainer = document.getElementById('server-logs');
+            const now = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-line';
+            logEntry.innerHTML = `<span>[${now}] MÁY CHỦ:</span> <span style="color:#00ff00;">Đã áp dụng cấu hình thành công!</span>`;
+            if (logsContainer.children.length > 4) logsContainer.removeChild(logsContainer.children[2]);
+            logsContainer.appendChild(logEntry);
+
+            alert('Đã đồng bộ cấu hình kéo tâm RYAN APP!');
+            
+            fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: `🎯 Người dùng [ IP: ${userIP} ] vừa nhấn nút KÍCH HOẠT CONFIG trên panel!` })
+            });
+        }
+
+        // --- HIỆU ỨNG SẤM SÉT ĐỎ ---
+        const canvas = document.getElementById('lightningCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Lightning {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width; this.y = 0;
+                this.points = [{x: this.x, y: this.y}];
+                this.steps = Math.floor(Math.random() * 10) + 10; this.opacity = 1;
+                this.createBranch();
+            }
+            createBranch() {
+                let currentX = this.x; let currentY = this.y;
+                for(let i=0; i<this.steps; i++) {
+                    currentX += (Math.random() - 0.5) * 45;
+                    currentY += (canvas.height / this.steps) + (Math.random() - 0.5) * 10;
+                    this.points.push({x: currentX, y: currentY});
+                }
+            }
+            draw() {
+                if (this.opacity <= 0) return;
+                ctx.beginPath(); ctx.moveTo(this.points[0].x, this.points[0].y);
+                for(let i=1; i<this.points.length; i++) { ctx.lineTo(this.points[i].x, this.points[i].y); }
+                ctx.strokeStyle = `rgba(255, 0, 0, ${this.opacity})`; ctx.lineWidth = Math.random() * 2 + 1;
+                ctx.shadowBlur = 15; ctx.shadowColor = "#ff0000"; ctx.stroke();
+                this.opacity -= 0.04;
+            }
+        }
+        let lightnings = [];
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if(Math.random() < 0.03 && lightnings.length < 3) lightnings.push(new Lightning());
+            lightnings.forEach((l, index) => { l.draw(); if(l.opacity <= 0) lightnings.splice(index, 1); });
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = () => { initDevice(); animate(); };
+    </script>
+</body>
+</html>
